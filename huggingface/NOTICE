@@ -1,0 +1,21 @@
+UCE Gemma, 8-bit ONNX
+
+This is a modified version of UCE Gemma by Kenny Peng, Jon Kleinberg and Nikhil Garg, released under the
+Apache License, Version 2.0:
+https://huggingface.co/klpeng/uce-gemma
+
+It includes the text model and tokenizer of EmbeddingGemma 2, published by Google DeepMind under the Apache
+License, Version 2.0:
+https://huggingface.co/google/embeddinggemma-2
+
+The ONNX conversion and 8-bit weights of the text model come from onnx-community, revision
+daa72c51243991dfcaf9f9137d2c573d8f7790c0:
+https://huggingface.co/onnx-community/embeddinggemma-2-ONNX
+
+Changes made here:
+- onnx/model_quantized.onnx: the inputs and steps for images, video and audio were removed; tokens that stand for
+  them are read as padding, as in UCE Gemma; UCE Gemma's concept layer was added after the embedding.
+- onnx/model_quantized.onnx_data: the text model's weights are unchanged from onnx-community's file. The concept
+  layer's weights were rounded to 8 bits, with one scale per block of 32 weights. Its biases are unchanged.
+- concepts.q8.safetensors: the concept layer alone, rounded to 8 bits with one scale per concept.
+- concepts.json: the concept labels and categories, copied into one file with the selection rules.

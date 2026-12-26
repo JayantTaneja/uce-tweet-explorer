@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Archive reader check</title><pre id="out">Running...</pre>
+<script type="module">
+// Reads the same exports as the Python version (tools/make_checks.py) and compares every field.
+import { loadPosts } from '/site/js/archive.js';
+const lines = []; let bad = 0;
+for (const { files, assume, posts, report } of await fetch('/answers/exports.json').then(r => r.json())) {
+  const got = await loadPosts(await Promise.all(files.map(async f => new File([await fetch('/answers/exports/' + f).then(r => r.blob())], f))), assume), wrong = [];
+  posts.forEach((p, i) => { for (const k in p) if (got.posts[i]?.[k] !== p[k]) wrong.push([p.id, k, got.posts[i]?.[k], p[k]]) });
+  const ok = !wrong.length && got.posts.length === posts.length && JSON.stringify(got.report) === JSON.stringify(report); bad += !ok;
+  lines.push(`${ok ? 'ok ' : 'BAD'} ${files.join(' + ')}: ${got.posts.length} of ${posts.length} posts, ${wrong.length} differences`, ...wrong.slice(0, 8).map(w => '    ' + JSON.stringify(w)), ...(ok ? [] : ['    ' + JSON.stringify([got.report, report])]));
+}
+document.getElementById('out').textContent = window.result = [bad ? 'FAILED' : 'PASSED', ...lines].join('\n');
+</script></html>

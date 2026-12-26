@@ -1,0 +1,18 @@
+# Your own posts, and everything made from them. Never commit these.
+data/
+dashboard/
+.cache/
+
+# Downloaded
+.venv/
+checkpoints/
+
+# Made by tools/prepare_site.py and tools/build_onnx.py, or published on Hugging Face instead
+site/vendor/
+huggingface/concepts.*
+huggingface/onnx/
+huggingface/tokenizer*
+huggingface/*.mp4
+
+__pycache__/
+.claude/

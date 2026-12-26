@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>What you like on X</title>
+<style>
+@font-face{font-family:"Space Grotesk";font-weight:700;font-display:swap;src:url(vendor/space-grotesk.woff2) format("woff2")}
+:root{color-scheme:light dark;
+--sea:light-dark(#a9dbe3,#0b2d38);--s1:light-dark(#bfe6ec,#0f3946);--s2:light-dark(#d3f0f3,#144756);--land:light-dark(#fbfdf8,#2d5660);--hot:#ff7a5c;--hotink:#2b0d06;--mi:light-dark(#0d3340,#e9f7f8);--ms:light-dark(#27505e,#a9cdd6);
+--page:light-dark(#fff,#0f1719);--card:light-dark(#fff,#142024);--ink:light-dark(#10262e,#e8eff1);--soft:light-dark(#53666d,#9db0b6);
+--line:light-dark(#dbe5e8,#28363b);--edge:light-dark(#8fa6ad,#50656c);--wash:light-dark(#eef5f6,#1f2d32);
+--liked:light-dark(#12798f,#4fb9cf);--saved:light-dark(#b07a00,#e0a82e);--link:light-dark(#0b6478,#7fd0e2);--display:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1400px;margin:auto;padding-inline:max(3.5vw,16px)}
+.sea{background:var(--sea);color:var(--mi);padding-block:clamp(22px,3vw,40px)}
+h1{font:700 clamp(30px,3.6vw,48px)/1.06 var(--display);margin:0 0 8px;letter-spacing:-.02em;text-wrap:balance;max-width:22em}
+h2{font:700 26px/1.15 var(--display);margin:0 0 6px;letter-spacing:-.01em}h3{font-size:16px;font-weight:600;margin:0 0 8px}
+p{margin:0}.sub{color:var(--soft);max-width:72ch}.lede{font-size:18px;max-width:70ch}
+.note{margin-top:12px;padding:10px 14px;background:var(--s2);border-radius:6px;font-size:15px;max-width:82ch}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:start}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}.sea :focus-visible{outline-color:var(--mi)}#panel :focus-visible{outline-color:var(--link)}
+.filters{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:20px 0 14px}
+.seg{display:inline-flex;background:var(--s2);border-radius:8px;padding:3px}
+.seg button{padding:7px 13px;border-radius:6px;color:var(--ms);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink)}
+label.f{display:inline-flex;gap:8px;align-items:center;font-size:15px}
+select{flex:none}select,input[type=search],.plain{background:var(--card);border:1px solid var(--edge);border-radius:7px;padding:7px 11px;color:var(--ink)}
+.plain{font-size:15px}.plain:hover{background:var(--wash)}
+.explorer{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:clamp(14px,2vw,28px);scroll-margin-top:12px}
+#map{display:block;width:100%;height:640px}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--ms);margin-top:10px}.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px;background:var(--c)}
+.isle{cursor:pointer;transition:opacity .2s}.isle text{pointer-events:none;text-anchor:middle;font-weight:600}.isle path{fill:var(--land)}.isle text{fill:var(--mi)}.isle.hot path{fill:var(--hot)}.isle.hot text{fill:var(--hotink)}
+.isle:hover path,.isle:focus-visible path{stroke:var(--mi);stroke-width:2}.isle:focus-visible{outline:none}
+.isle.on path{stroke:var(--mi);stroke-width:3.5}.isle.dim{opacity:.3}
+#panel{display:flex;flex-direction:column;height:684px;background:var(--card);color:var(--ink);border-radius:8px}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 8px}
+.tabs button{padding:13px 12px 11px;color:var(--soft);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink);font-weight:600}
+#body{overflow-y:auto;padding:14px 18px;flex:1}
+.picked{border-bottom:1px solid var(--line);padding:12px 18px;display:flex;flex-direction:column;gap:8px}
+.picked:empty{display:none}.picked h2{font-size:22px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--wash);border-radius:6px;padding:3px 9px;font-size:14px;overflow-wrap:anywhere}
+.chip:hover{box-shadow:inset 0 0 0 1px var(--edge)}.chip.on{background:var(--ink);color:var(--card)}
+.list h3{margin:16px 0 4px;font-size:14px;color:var(--soft)}.list h3:first-child{margin-top:4px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;width:100%;padding:7px 0;align-items:baseline}
+.row:hover .nm,.dv:hover .nm{text-decoration:underline}.row .n{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
+.tr{position:relative;display:block;height:8px}.row .tr{grid-column:1/-1}.tr i{position:absolute;inset:0 auto 0 0;border-radius:0 3px 3px 0;background:var(--edge)}.tr.hot i{background:var(--hot)}.tr u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.post{padding:14px 0;border-top:1px solid var(--line)}.post:first-child{border:0;padding-top:0}
+.post .t{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:8px}
+.meta{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:14px;color:var(--soft);margin-bottom:8px}
+.meta a,.lnk{color:var(--link);text-decoration:none}.meta a:hover,.lnk:hover{text-decoration:underline}
+.tag::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--c)}
+.months{display:flex;align-items:flex-end;gap:2px;height:40px;margin-top:2px}
+.months span{flex:1;height:100%;display:flex;align-items:flex-end}.months span i{display:block;width:100%;background:var(--liked);border-radius:3px 3px 0 0}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
+section{margin-top:clamp(40px,5vw,68px)}section .sub{margin-bottom:18px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(36px,5vw,72px)}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:2px;width:100%;font-size:15px}
+th{font-weight:400;color:var(--soft);font-size:14px;padding:4px 8px;text-align:center}th:first-child,td:first-child{text-align:start}
+#eras td{height:38px;text-align:center;font-variant-numeric:tabular-nums;border-radius:4px;min-width:46px}
+#eras td:first-child{text-align:start;min-width:170px;max-width:260px;padding-right:12px}
+#people{border-spacing:0}#people td{padding:9px 8px;border-top:1px solid var(--line);text-align:start}#people th{text-align:start}#people .num{text-align:end;font-variant-numeric:tabular-nums}
+.dv{display:grid;grid-template-columns:minmax(120px,1.1fr) 1.6fr 6.5em;gap:4px 14px;align-items:center;width:100%;padding:7px 0;border-top:1px solid var(--line)}
+.dv .v{font-size:14px;color:var(--soft);text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}.dv .tr{height:12px}
+.nm,td{overflow-wrap:anywhere}
+.again{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:clamp(20px,3vw,44px);margin-bottom:20px}.again .post{border-top:3px solid var(--sea);padding:16px 0 0}.again .t{font-size:18px;line-height:1.45}
+.how{margin-top:22px}.how summary{cursor:pointer;color:var(--link);font-size:15px;width:fit-content}.how summary:hover{text-decoration:underline}.sea .how summary{color:var(--mi)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:28px clamp(24px,3vw,44px);margin-top:12px;padding:clamp(16px,2vw,26px);background:var(--wash);border-radius:8px}.sea .steps{background:var(--s2)}
+.steps h3{margin:0 0 4px}.steps p{font-size:15px;margin-bottom:12px;max-width:60ch}.steps p:last-child{margin-bottom:0}.steps figure{margin:0 0 12px}.steps figcaption,.steps small{font-size:14px;color:var(--soft)}.sea .steps figcaption{color:var(--ms)}
+.steps video{display:block;width:100%;max-width:420px;aspect-ratio:4/3;border-radius:6px;background:var(--s2)}.steps svg{display:block;width:100%;height:auto;margin-bottom:4px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:440px}.sums{display:grid;grid-template-columns:minmax(0,auto) minmax(90px,1fr) auto;gap:8px 12px;align-items:center;font-size:14px}.sums .tr{height:12px}.sums b{font-variant-numeric:tabular-nums;text-align:end}
+.split{background:var(--card);color:var(--ink);border-radius:6px;padding:12px 14px}.split p{margin-bottom:10px;overflow-wrap:anywhere}.split div+div{margin-top:8px}.split small{display:block;margin-bottom:3px}.split .chip{display:inline-block;margin:0 4px 4px 0}.split .use .chip{background:var(--hot);color:var(--hotink)}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--page);border-radius:7px;padding:8px 11px;font-size:14px;max-width:290px;line-height:1.4;visibility:hidden}
+#tip b{display:block}.empty{color:var(--soft);padding:12px 0}
+footer{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:24px clamp(36px,5vw,72px);margin-top:64px;padding-block:26px 48px;border-top:1px solid var(--line);font-size:15px}footer p{max-width:70ch;margin-bottom:8px;color:var(--soft)}footer h3{margin-bottom:4px}
+[hidden]{display:none!important}
+@media(max-width:900px){.explorer{grid-template-columns:minmax(0,1fr)}#map{height:min(560px,125vw)}#panel{height:560px}}
+@media(max-width:560px){.dv{grid-template-columns:minmax(0,1fr) auto}.dv .tr{grid-area:2/1/3/3}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="sea"><div class="wrap">
+<header><h1 id="title">What you like on X</h1><p class="lede" id="lede"></p><p class="note" id="sample" hidden>Sample: these posts and accounts are invented. Bookmarks and account names appear here to show every section, but an X archive alone may not include them.</p></header>
+<div class="filters" id="filters">
+  <div class="seg" id="src" role="group" aria-label="Which posts"></div>
+  <label class="f">Posted from <select id="from"></select></label><label class="f">to <select id="to"></select></label>
+  <input type="search" id="q" placeholder="Search posts" aria-label="Search posts"><button class="plain" id="reset" hidden>Clear filters</button>
+</div>
+<div class="explorer" id="explorer">
+  <div>
+    <svg id="map" role="group" aria-label="Map of topics. Bigger islands appear in more posts; the Topics list holds the same numbers."></svg>
+    <p class="key"><span><i style="--c:var(--hot)"></i>Clearly more common than in ordinary posts</span><span><i style="--c:var(--land)"></i>Not clearly more common</span><span>Bigger islands: more posts</span></p>
+  </div>
+  <div id="panel">
+    <div class="tabs" role="tablist"><button role="tab" id="tab-topics">Topics</button><button role="tab" id="tab-posts">Posts</button></div>
+    <div class="picked" id="picked"></div><div id="body"></div>
+  </div>
+</div>
+<details class="how" id="how-map"><summary>How this was calculated</summary><div class="steps"></div></details>
+</div></div>
+<main class="wrap">
+<section id="s-eras"><h2>How your interests moved</h2><p class="sub">Topics whose share of your posts changed more than chance would explain. 2× means twice as often as usual. <span id="eras-when"></span></p><div class="scroll"><table id="eras"></table></div><details class="how" id="how-eras"><summary>How this was calculated</summary><div class="steps"></div></details></section>
+<section id="s-lean"><h2>What you bookmark, and what you only like</h2><p class="sub">The gap, in percentage points, between a topic’s share of your bookmarks and its share of posts you only liked. Only differences unlikely to be chance are shown.</p><div class="two" id="lean"></div><details class="how" id="how-lean"><summary>How this was calculated</summary><div class="steps"></div></details></section>
+<section class="two" id="s-ways"><div id="s-style"><h2>How the posts you like are written</h2><p class="sub">Styles clearly more common than in ordinary posts. Bar: your posts. Line: ordinary posts.</p><div id="style"></div><details class="how" id="how-style"><summary>How this was calculated</summary><div class="steps"></div></details></div>
+<div id="s-people"><h2>Accounts you come back to</h2><p class="sub">And the topic that sets each one apart from the rest of your posts.</p><div class="scroll"><table id="people"></table></div><details class="how" id="how-people"><summary>How this was calculated</summary><div class="steps"></div></details></div></section>
+<section id="s-again"><h2>Posts worth another look</h2><p class="sub" id="again-note"></p><div class="again" id="again"></div><button class="plain" id="random">Show three at random</button><details class="how" id="how-again"><summary>How this was calculated</summary><div class="steps"></div></details></section>
+<footer id="foot"></footer>
+</main>
+<div id="tip" role="status"></div>
+<script type="application/json" id="data">/*DATA*/</script>
+<script src="dashboard.js"></script>
+</body>
+</html>

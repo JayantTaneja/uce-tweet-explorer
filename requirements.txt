@@ -1,0 +1,11 @@
+# Install PyTorch first, with GPU support:
+#   uv pip install "torch>=2.7" --index-url https://download.pytorch.org/whl/cu128
+numpy
+scipy
+safetensors
+huggingface-hub
+transformers==5.20.2
+accelerate
+sentencepiece
+scikit-learn
+umap-learn==0.6.1
