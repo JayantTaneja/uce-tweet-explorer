@@ -18,6 +18,9 @@ tags:
 labelled concepts out. It runs in ONNX Runtime, including in the browser with WebGPU or WebAssembly, and is 368 MB
 instead of 734 MB.
 
+**Live demo:** [UCE Tweet Explorer](https://jayanttaneja.github.io/uce-tweet-explorer/) runs this model in the browser to map
+the posts you liked on X, without uploading them ([source code](https://github.com/JayantTaneja/uce-tweet-explorer)).
+
 This is an unofficial conversion. UCE Gemma is the work of Kenny Peng, Jon Kleinberg and Nikhil Garg; see
 [their page](https://kennypeng.me/uce) for the method and how to use the concepts. The int8 backbone comes from
 [onnx-community](https://huggingface.co/onnx-community/embeddinggemma-2-ONNX).
